@@ -1,0 +1,8 @@
+[package]
+name = "s26tool"
+version = "0.1.0"
+edition = "2024"
+description = "One entry point for hosted and native S26 port debugging tools"
+license = "MIT"
+
+[workspace]

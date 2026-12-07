@@ -1,9 +1,11 @@
 # Working on OneiOS
 
-Goal: iOS 27 (iPhone18,2, 27.0.1 `24A446`) booted next to One UI on a rooted Galaxy S24 Ultra (SM-S928, SM8650,
-KernelSU), switched to and back the way OneOS switches Androids. XNU runs as a Linux process (xnuhost) on One UI's
-kernel. Read first: [README.md](README.md) (status), [docs/architecture.md](docs/architecture.md),
-[docs/building.md](docs/building.md).
+Goal for this fork's device branch `port/s26-sm-s942b-exynos`: investigate iOS 16.5 or later running alongside One UI
+on the Samsung Galaxy S26 SM-S942B (`m1s`, Exynos 2600 / `s5e9965`) using OneiOS's hosted XNU path. This is a
+separate-device port; the S24 Ultra remains the upstream project's primary tested target. No S26 SM-S942B boot or
+host properties have been verified in this workspace. The upstream Exynos profile is host-tested and currently uses
+software 2D display; do not describe that as a phone boot. Read [docs/s26-sm-s942b-port.md](docs/s26-sm-s942b-port.md),
+[REFS.md](REFS.md), [docs/s26.md](docs/s26.md), and [docs/a56.md](docs/a56.md) before device-specific changes.
 
 ## The owner's rules (read these first)
 
@@ -163,23 +165,37 @@ no command yet (say so, and add the command).
   device code behind a backend option or a per-device profile, never change the S24 Ultra defaults. `docs/forks.md`
   maps the forks.
 
-## The iOSOnAnd tracker (2026-11-24)
+## iOSOnAnd tracker
 
 The public per-phone status of every iOS-on-Android port is on the iOSOnAnd tracker
-(<https://hackios.appaiproxy.com>). This repo is tracked as `akshaynexus/OneiOS`, phone `s24-ultra`, maintained by
-the owner. The `/track` skill (`.claude/skills/track/SKILL.md`) has the commands and the rules.
+(<https://hackios.appaiproxy.com>). Upstream `akshaynexus/OneiOS` is tracked as phone `s24-ultra`. This fork's S26
+port is `Lifeboy-star/OneiOS`, device slug `s26`, for the Galaxy S26 SM-S942B (`m1s`, `s5e9965`):
+<https://hackios.appaiproxy.com/device/s26>. The device slug is shared with the S26 family entry, whose existing
+record includes a different Snapdragon model; keep `m1s` / SM-S942B explicit in any detail.
 
-- **Agents update it.** As the owner chose at the setup (`auto`, `ask` or `off`, asked once and kept in
-  `~/.config/iosonand/agent-prefs.json`; the `/track` skill): when a phone boot proves an area works, or shows it
-  broken or changed (boot, touch, wifi, gpu, thermal, audio, ...), update that area's state with `status-set`: what was seen, the phone, the date, and a
-  public source (the pushed commit or doc that records the boot). Do it after the docs are pushed. A change that is
-  only built or host-tested changes no state.
+Follow the `iosonand-tracker` skill (`.claude/skills/iosonand-tracker/SKILL.md`; latest at
+<https://hackios.appaiproxy.com/SKILL.md>). Keep the CLI outside the repo at `~/.local/share/iosonand/cli.mjs` and
+read it and verify its SHA-256 before running it.
+
+- **Ask before tracker status or post writes.** This fork/device preference is `ask` for status updates and `ask` for
+  release/progress posts;
+  it was set on 2026-12-07 in `~/.config/iosonand/agent-prefs.json` under `Lifeboy-star/OneiOS s26`. Re-read that file
+  before tracker writes. After a phone boot proves an area works, or shows it broken or changed (boot, touch, wifi,
+  gpu, thermal, audio, ...), propose the exact `status-set` command and evidence detail. Run it only after the owner
+  approves. Push the document that records the boot first. A change that is only built or host-tested changes no state.
 - **Only claim what the repo or a log shows.** Ask the owner before you change a state the owner set by hand.
 - **Ask before posting any image or video** to the tracker (`media-upload`, `--photo`, `update` with files), whatever
   the setting.
-- **The skill for other ports:** `skills/iosonand/SKILL.md` is the generic `iosonand-tracker` skill (canonical copy at
-  `https://hackios.appaiproxy.com/SKILL.md`; link it from a fork's CLAUDE.md or AGENTS.md).
-- **Sign in with the gist proof only** (`node cli.mjs login`); never `login --token`. Read `cli.mjs` before the first
-  run. No email address, no personal detail, no Apple file in anything sent to the tracker.
-- Not signed in on this machine (`whoami` gives 401): skip the update and tell the owner to run `/track` once.
+- **Language and crates:** use existing crates.io libraries for common formats and protocols, and import existing
+  OneiOS / iOSPlus10 Rust crates or CLIs before writing replacements. Prefer Rust for new tools and host/runtime code;
+  limit C/C++ to XNU, IOKit interfaces, vendor ABIs, and necessary patches to existing C/C++ code. Do not ship Python.
+  Use `oneios-tool` for the hosted Samsung path. Use `op10tool` only for an officially supported native UEFI/fastboot
+  path; do not attempt to unlock or flash this phone.
+- **Central debug entry point:** use `s26tool` (`tools/s26tool`) to dispatch to `oneios-tool` for hosted-boot work
+  and `op10tool` for any later approved native-boot reference work. Do not reimplement their log, panic, USB, image,
+  or phone operations.
+- Sign in with the gist proof only (`node cli.mjs login`); never `login --token`. Read the CLI before the first run.
+  No email address, personal detail, Apple file, or key belongs in anything sent to the tracker.
+- The fork's tracker record is separate from upstream. If tracker writes cannot be authenticated, leave the record
+  unchanged and report the blocker.
 - A contributor who ports a phone (CONTRIBUTING.md "Add a device") is pointed at `/track` for their own fork and phone.
