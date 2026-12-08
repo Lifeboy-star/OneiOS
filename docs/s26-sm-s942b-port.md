@@ -4,11 +4,15 @@ Target: Samsung Galaxy S26 SM-S942B, codename `m1s`, Exynos 2600 / `s5e9965`. Th
 
 ## Current evidence
 
+- On 2026-12-08, read-only ADB inventory returned model `SM-S942B`, device `m1s`, SoC `s5e9965`, Android 17 (SDK 37), and Linux kernel 6.12. The handset matches the requested Exynos target. No serial, IMEI, account or location data was collected or saved.
+- Android reports CPUs 0-9 online. The per-core `cpuinfo_max_freq` values group as six at 2.764 GHz, three at 3.264 GHz, and one at 3.801 GHz. `/proc/meminfo` reported `MemTotal` 11,910,616 kB; available memory is transient and was not recorded.
+- Android reports a 1080x2340 built-in display and supports 120 Hz; the active mode during the read was 60 Hz. The input list includes `sec_touchscreen` and `sec_touchpad`. These are inventory observations only; no touch events were injected or tested.
+- Android exposes `/dev/dri` card and render nodes, devfreq `23400000.sgpu`, and Samsung EGL/Vulkan properties with `com.samsung.pregpudriver.ex2600`. This confirms Android graphics plumbing exists, not that iOS uses it or that a guest GPU path works.
 - OneiOS already contains a host profile for `galaxy-s26-exynos` (`m1s`, `s5e9965`), with a 1080x2340@120 fallback, automatic RAM sizing and a software 2D GPU backend. That is host-side integration; this phone has not been booted with it.
 - OneiOS `docs/s26.md` describes a separate Snapdragon `SC-51G` run and distinguishes it from the Exynos row. Its results do not prove this target works.
 - OneiOS `docs/a56.md` and the A56 profile describe iOS 16.5 (20F66) work on a different Exynos phone. Reuse it as a version-compatibility reference only.
 - The tracker slug is `s26`. Its existing boot row is `in-progress` from host-side S26 support and an `SC-51G` claim; the remaining areas are unknown. The catalog does not list SM-S942B yet, so any S26 tracker details must name `m1s` / SM-S942B explicitly.
-- No handset ADB properties were read in this workspace. The exact panel/touch part numbers, Wi-Fi/Bluetooth component, audio codec, and live GPU behavior are unverified.
+- Exact panel/touch part numbers, Wi-Fi/Bluetooth component, audio codec, and iOS guest GPU behavior are still unverified.
 
 ## Feasibility gate and safety
 

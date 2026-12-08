@@ -27,4 +27,4 @@ Snapshot date: 2026-12-07. The working branch is `port/s26-sm-s942b-exynos`.
 
 ## Evidence boundary
 
-These are public code and documentation references. The device itself has not returned ADB properties in this workspace. The upstream Exynos profile also says no physical `m1s` unit was captured when it was written. Panel/touch part numbers, Wi-Fi/Bluetooth chip, audio codec and phone-side GPU behavior therefore remain unverified here.
+Read-only ADB inventory on 2026-12-08 confirmed this connected handset reports `SM-S942B`, `m1s`, `s5e9965`, Android 17 / SDK 37 and kernel 6.12. It reported 1080x2340 display geometry with 120 Hz support, ten online CPUs, and Samsung Exynos 2600 graphics driver plumbing. No serial, IMEI, account or location data was collected. The upstream Exynos profile still says no physical `m1s` unit was captured when it was written. Panel/touch part numbers, Wi-Fi/Bluetooth chip, audio codec and iOS guest GPU behavior remain unverified; Android inventory does not prove an iOS boot or guest hardware acceleration.
